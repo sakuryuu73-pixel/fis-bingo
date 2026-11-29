@@ -171,7 +171,7 @@ document.getElementById('grid').addEventListener('click',e=>{
   const i=+c.dataset.i;marks[i]=!marks[i];ls.set('fisbingo_marks_'+code,JSON.stringify(marks));
   const st=render();if(marks[i]){const el=document.querySelector('.cell[data-i="'+i+'"]');if(el)el.classList.add('just')}
   if(st.bingo>prevBingo){show('おめでとうございます','BINGO','画面を係の人に見せてください',6000);try{navigator.vibrate&&navigator.vibrate([120,60,120,60,300])}catch(e){}confetti()}
-  else if(st.reach>prevReach){show(multi(st.reach),'REACH','あと1つ！',st.reach>1?2200:1600);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+  else if(st.reach>prevReach){show(multi(st.reach),'REACH',st.reach===1?'あと1つ！':'',st.reach>1?2200:1600);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
   prevReach=st.reach;prevBingo=st.bingo;
 });
 document.getElementById('clear').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){marks=Array(25).fill(false);marks[12]=true;ls.set('fisbingo_marks_'+code,JSON.stringify(marks));prevReach=prevBingo=0;render();b.textContent='塗りを全部消す';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='もう一度押すと消えます';setTimeout(()=>{delete b.dataset.arm;b.textContent='塗りを全部消す'},2500)}};
