@@ -27,6 +27,8 @@ h1{font-family:Cinzel,serif;letter-spacing:.35em;font-size:24px;color:var(--gold
 .banner{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(13,27,51,.82);z-index:5}
 .banner.show{display:flex;animation:fade .3s}
 .banner .big{font-family:Cinzel,serif;font-size:min(18vw,96px);color:var(--gold);letter-spacing:.12em;text-shadow:0 0 24px rgba(230,211,168,.7);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.banner .top{font-weight:700;font-size:min(7.4vw,44px);letter-spacing:.08em;color:#fff;margin-bottom:8px;white-space:nowrap;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.banner .top:empty{display:none}
 .banner .sub{margin-top:10px;font-size:16px;letter-spacing:.15em}
 @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes fade{from{opacity:0}}
@@ -44,9 +46,8 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:6}
 <p class="hint">読み上げられた数字をタップして塗ってください。<br>ビンゴしたら、この画面を係の人に見せてください。</p>
 <div class="tools">
   <button id="clear">塗りを全部消す</button>
-  <button id="renew">新しいカードにする</button>
 </div>
-<div class="banner" id="banner"><div class="big" id="bigText">BINGO</div><div class="sub" id="subText"></div></div>
+<div class="banner" id="banner"><div class="top" id="topText"></div><div class="big" id="bigText">BINGO</div><div class="sub" id="subText"></div></div>
 <canvas id="fx"></canvas>
 <script>
 /* ===== カード生成（check.html と同じ計算。コードが同じなら同じカード） ===== */
@@ -80,21 +81,21 @@ function render(){
   let h='';
   for(let i=0;i<25;i++){const v=valAt(i);h+=v?`<div class="cell${marks[i]?' on':''}${st.hit.has(i)?' line':''}" data-i="${i}">${v}</div>`:`<div class="cell free${st.hit.has(i)?' line':''}">FREE</div>`}
   document.getElementById('grid').innerHTML=h;
-  document.getElementById('status').textContent=st.bingo?`BINGO ×${st.bingo}`:st.reach?`リーチ ×${st.reach}`:'';
+  document.getElementById('status').textContent=st.bingo?`BINGO ×${st.bingo}`:st.reach?`${multi(st.reach)}リーチ`:'';
   return st;
 }
-function show(big,sub,ms){const b=document.getElementById('banner');document.getElementById('bigText').textContent=big;document.getElementById('subText').textContent=sub;b.classList.add('show');clearTimeout(show.t);show.t=setTimeout(()=>b.classList.remove('show'),ms)}
+const multi=n=>n<2?'':n===2?'ダブル':n===3?'トリプル':n+'つ同時';
+function show(top,big,sub,ms){document.getElementById('topText').textContent=top;const b=document.getElementById('banner');document.getElementById('bigText').textContent=big;document.getElementById('subText').textContent=sub;b.classList.add('show');clearTimeout(show.t);show.t=setTimeout(()=>b.classList.remove('show'),ms)}
 document.getElementById('banner').onclick=e=>e.currentTarget.classList.remove('show');
 document.getElementById('grid').addEventListener('click',e=>{
   const c=e.target.closest('.cell[data-i]');if(!c)return;
   const i=+c.dataset.i;marks[i]=!marks[i];ls.set('fisbingo_marks_'+code,JSON.stringify(marks));
   const st=render();
-  if(st.bingo>prevBingo){show('BINGO','画面を係の人に見せてください',6000);try{navigator.vibrate&&navigator.vibrate([120,60,120,60,300])}catch(e){}confetti()}
-  else if(st.reach>prevReach){show('REACH','あと1つ！',1600);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+  if(st.bingo>prevBingo){show('おめでとうございます','BINGO','画面を係の人に見せてください',6000);try{navigator.vibrate&&navigator.vibrate([120,60,120,60,300])}catch(e){}confetti()}
+  else if(st.reach>prevReach){show(multi(st.reach),'REACH','あと1つ！',st.reach>1?2200:1600);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
   prevReach=st.reach;prevBingo=st.bingo;
 });
 document.getElementById('clear').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){marks=Array(25).fill(false);marks[12]=true;ls.set('fisbingo_marks_'+code,JSON.stringify(marks));prevReach=prevBingo=0;render();b.textContent='塗りを全部消す';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='もう一度押すと消えます';setTimeout(()=>{delete b.dataset.arm;b.textContent='塗りを全部消す'},2500)}};
-document.getElementById('renew').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){code=newCode();ls.set('fisbingo_code',code);history.replaceState(null,'',location.pathname);load();b.textContent='新しいカードにする';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='もう一度押すと変わります';setTimeout(()=>{delete b.dataset.arm;b.textContent='新しいカードにする'},2500)}};
 
 /* ===== 紙吹雪 ===== */
 function confetti(){const cv=document.getElementById('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#c9a96e','#e6d3a8','#ffffff','#f3e2b8'];const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*4)]}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
