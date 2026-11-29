@@ -113,6 +113,15 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:6}
 @keyframes boing{0%{transform:scale(.6) rotate(-12deg)}55%{transform:scale(1.18) rotate(6deg)}100%{transform:none}}
 [data-look=pop] .banner .big{animation:pop .6s cubic-bezier(.2,1.6,.4,1),wig .7s ease-in-out .6s infinite}
 @keyframes wig{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.04)}}
+#notice{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:rgba(8,17,36,.93)}
+#notice[hidden]{display:none}
+#notice b{font-size:min(11vw,52px);line-height:1.2;color:var(--gold2);letter-spacing:.04em;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+#notice p{font-size:min(4.6vw,20px);line-height:1.8;color:#fff}
+#notice button{margin-top:10px;font:inherit;font-weight:700;font-size:18px;min-height:52px;padding:10px 44px;border:0;background:var(--gold);color:var(--navy);letter-spacing:.1em}
+[data-look=pop] #notice{background:rgba(255,255,255,.95)}
+[data-look=pop] #notice b{color:#243b8f;font-weight:900}
+[data-look=pop] #notice p{color:#1c2f6e;font-weight:700}
+[data-look=pop] #notice button{background:#ffc400;color:#1c2f6e;border-radius:999px;box-shadow:0 5px 0 #243b8f}
 </style>
 <script>/* 初めて開いた時は QR の ?d=（大画面のデザイン）、あとは自分で選んだ方 */
 (()=>{const ok=x=>x==='pop'||x==='chic';let l=null;try{l=localStorage.getItem('fisbingo_look')}catch(e){}
@@ -131,6 +140,7 @@ document.documentElement.dataset.look=l})()</script>
   <button id="clear">塗りを全部消す</button>
 </div>
 <div class="banner" id="banner"><div class="top" id="topText"></div><div class="big" id="bigText">BINGO</div><div class="sub" id="subText"></div></div>
+<div id="notice" role="alertdialog" aria-labelledby="noticeT" hidden><b id="noticeT">当選しました！</b><p>大画面の履歴を確認して、<br>数字をタップしてください</p><button id="noticeOk">カードを見る</button></div>
 <canvas id="fx"></canvas>
 <script>
 /* ===== カード生成（check.html と同じ計算。コードが同じなら同じカード） ===== */
@@ -207,6 +217,28 @@ async function register(){
   try{const r=await fetch(COUNT_URL+'/issue',{method:'POST',body:c+','+(ls.get('fisbingo_code')===c?1:0)+','+info,keepalive:true});if(r.ok){const j=await r.json();sent=c+j.day;ls.set(k,JSON.stringify({label:j.label,day:j.day}));if(c===code)showCode(j.label)}}catch(e){}
   sending=false;
 }
+/* ===== 当選の知らせ（大画面の抽選でそろってから約15秒後に届く。自分の画面がビンゴなら出さない） ===== */
+const notice=document.getElementById('notice');
+function onWin(id){
+  const k='fisbingo_notice_'+code;if(shownWin===id||ls.get(k)===String(id))return;
+  if(evalLines().bingo)return;                       // もう自分でビンゴにしている
+  shownWin=id;ls.set(k,String(id));notice.hidden=false;
+  try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}
+}
+let shownWin=0,ws=null,wsCode='',wsTry=0,wsTimer=0,alive=0;
+document.getElementById('noticeOk').onclick=()=>{notice.hidden=true};
+function connect(){
+  clearTimeout(wsTimer);if(document.hidden||!window.WebSocket)return;
+  if(ws&&ws.readyState<2&&wsCode===code)return;
+  if(ws)try{ws.close()}catch(e){}
+  const me=ws=new WebSocket(COUNT_URL.replace(/^http/,'ws')+'/ws?c='+code);wsCode=code;
+  me.onopen=()=>{wsTry=0;alive=Date.now()};
+  me.onmessage=e=>{if(me!==ws)return;alive=Date.now();if(e.data==='pong')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t==='win')onWin(m.id);else if(m.t==='none')notice.hidden=true};
+  me.onclose=()=>{if(me!==ws)return;ws=null;wsTry++;wsTimer=setTimeout(connect,Math.min(30000,2000*wsTry)+Math.random()*3000)};
+}
+setInterval(()=>{if(!ws||ws.readyState!==1)return;if(Date.now()-alive>100000){try{ws.close()}catch(e){}return}try{ws.send('ping')}catch(e){}},45000);
+addEventListener('online',connect);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ws&&Date.now()-alive>60000){try{ws.close()}catch(e){}ws=null}connect()}});
+
 addEventListener('online',register);document.addEventListener('visibilitychange',()=>{if(!document.hidden)register()});
 setInterval(register,20000);
 
@@ -221,6 +253,7 @@ function confetti(){const cv=document.getElementById('fx'),x=cv.getContext('2d')
 
 load();
 register();
+connect();
 </script>
 </body>
 </html>
