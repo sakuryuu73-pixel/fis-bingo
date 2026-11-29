@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>FIS BINGO マイカード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Shippori+Mincho:wght@500;700&family=Baloo+2:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0d1b33;--navy2:#16294a;--gold:#c9a96e;--gold2:#e6d3a8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -38,7 +38,41 @@ h1{font-family:Cinzel,serif;letter-spacing:.35em;font-size:24px;color:var(--gold
 .tools button{background:transparent;border:1px solid rgba(201,169,110,.5);color:var(--gold2);font:inherit;padding:8px 14px;letter-spacing:.08em}
 .hint{font-size:12px;opacity:.6;margin-top:8px;text-align:center;line-height:1.6}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:6}
+.look{display:flex;border:1px solid rgba(201,169,110,.5)}
+.tools .look button{border:0;min-height:40px}
+.look button[aria-pressed=true]{background:var(--gold);color:var(--navy);font-weight:700}
+/* ===== ポップ：大画面のポップと同じ紺・黄・水色・オレンジ ===== */
+[data-look=pop] body{font-family:"Zen Maru Gothic",sans-serif;color:#1c2f6e;background:
+ radial-gradient(circle,rgba(36,59,143,.10) 0 7px,transparent 8px) 0 0/130px 130px,
+ radial-gradient(circle,rgba(255,196,0,.30) 0 6px,transparent 7px) 44px 66px/130px 130px,
+ radial-gradient(circle,rgba(54,180,239,.18) 0 5px,transparent 6px) 88px 22px/130px 130px,
+ radial-gradient(circle,rgba(255,149,0,.16) 0 4px,transparent 5px) 22px 104px/130px 130px,#fff}
+[data-look=pop] h1{font-family:"Baloo 2",sans-serif;font-weight:800;color:#243b8f}
+[data-look=pop] .code{font-family:"Baloo 2",sans-serif;font-weight:600;opacity:1}
+[data-look=pop] .code b{color:#243b8f}
+[data-look=pop] .cell{border:2px solid rgba(36,59,143,.3);border-radius:22%;background:#fff;color:#243b8f;font-family:"Baloo 2",sans-serif;font-weight:800}
+[data-look=pop] .cell:nth-child(5n+1){--c:#243b8f;--i:#fff}
+[data-look=pop] .cell:nth-child(5n+2){--c:#36b4ef;--i:#fff}
+[data-look=pop] .cell:nth-child(5n+3){--c:#ffc400;--i:#1c2f6e}
+[data-look=pop] .cell:nth-child(5n+4){--c:#ff9500;--i:#fff}
+[data-look=pop] .cell:nth-child(5n){--c:#4d6fd6;--i:#fff}
+[data-look=pop] .cell.on,[data-look=pop] .cell.free{background:var(--c);color:var(--i);border-color:var(--c)}
+[data-look=pop] .cell.line{box-shadow:0 0 0 3px #fff,0 0 0 6px #243b8f}
+[data-look=pop] .status{color:#243b8f;font-weight:900}
+[data-look=pop] .hint{opacity:1;color:#4a5a86}
+[data-look=pop] .tools button{border-color:#243b8f;color:#243b8f;border-radius:999px;font-weight:700}
+[data-look=pop] .look{border:1px solid #243b8f;border-radius:999px;background:#fff;padding:2px}
+[data-look=pop] .look button[aria-pressed=true]{background:#243b8f;color:#fff}
+[data-look=pop] .banner{background:rgba(255,255,255,.86)}
+[data-look=pop] .banner .big{font-family:"Baloo 2",sans-serif;font-weight:800;color:#ffc400;-webkit-text-stroke:6px #243b8f;paint-order:stroke fill;text-shadow:0 6px 0 #243b8f;line-height:1.1}
+[data-look=pop] .banner .top{font-family:"Baloo 2","Zen Maru Gothic",sans-serif;font-weight:900}
+[data-look=pop] .banner .top,[data-look=pop] .banner .top.gold{color:#243b8f;-webkit-text-stroke:6px #fff;paint-order:stroke fill}
+[data-look=pop] .banner .sub{font-weight:700;margin-top:14px}
 </style>
+<script>/* 初めて開いた時は QR の ?d=（大画面のデザイン）、あとは自分で選んだ方 */
+(()=>{const ok=x=>x==='pop'||x==='chic';let l=null;try{l=localStorage.getItem('fisbingo_look')}catch(e){}
+if(!ok(l)){const d=new URLSearchParams(location.search).get('d');l=ok(d)?d:'chic';if(ok(d))try{localStorage.setItem('fisbingo_look',l)}catch(e){}}
+document.documentElement.dataset.look=l})()</script>
 </head>
 <body>
 <h1>FIS BINGO</h1>
@@ -47,6 +81,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:6}
 <div class="status" id="status"></div>
 <p class="hint">読み上げられた数字をタップして塗ってください。<br>ビンゴしたら、この画面を係の人に見せてください。</p>
 <div class="tools">
+  <div class="look" role="group" aria-label="デザイン"><button data-l="pop">ポップ</button><button data-l="chic">シック</button></div>
   <button id="clear">塗りを全部消す</button>
 </div>
 <div class="banner" id="banner"><div class="top" id="topText"></div><div class="big" id="bigText">BINGO</div><div class="sub" id="subText"></div></div>
@@ -99,8 +134,14 @@ document.getElementById('grid').addEventListener('click',e=>{
 });
 document.getElementById('clear').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){marks=Array(25).fill(false);marks[12]=true;ls.set('fisbingo_marks_'+code,JSON.stringify(marks));prevReach=prevBingo=0;render();b.textContent='塗りを全部消す';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='もう一度押すと消えます';setTimeout(()=>{delete b.dataset.arm;b.textContent='塗りを全部消す'},2500)}};
 
+/* ===== デザインの切り替え（このスマホだけ。数字・塗り・コードは変わらない） ===== */
+const lookNow=()=>document.documentElement.dataset.look;
+function setLook(l){document.documentElement.dataset.look=l;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));document.querySelector('meta[name=theme-color]').content=l==='pop'?'#ffffff':'#0d1b33'}
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ls.set('fisbingo_look',b.dataset.l);setLook(b.dataset.l)});
+setLook(lookNow());
+
 /* ===== 紙吹雪 ===== */
-function confetti(){const cv=document.getElementById('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#c9a96e','#e6d3a8','#ffffff','#f3e2b8'];const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*4)]}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
+function confetti(){const cv=document.getElementById('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=lookNow()==='pop'?['#243b8f','#ffc400','#36b4ef','#ff9500']:['#c9a96e','#e6d3a8','#ffffff','#f3e2b8'];const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*4)]}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
 
 load();
 </script>
