@@ -194,12 +194,17 @@ document.getElementById('clear').onclick=e=>{const b=e.currentTarget;if(b.datase
 /* ===== 発行枚数の記録（送るのはコード・保存が使えるか・画面の大きさ・OSの版・機種名（Android）。名前などは送らない。1枚につき1回・失敗したら後で送り直す） ===== */
 const COUNT_URL='https://fis-bingo-count.signpraise.workers.dev';
 let sending=false,sent='';
+/* 画面に出すのは短いコード（A、B…Z、AA…）。つながるまでは5文字を出しておく */
+const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+function showCode(l){document.getElementById('code').textContent=/^[A-Z]{1,4}$/.test(l||'')?l:code}
 async function register(){
-  const c=code,k='fisbingo_reg3_'+c;if(sending||sent===c||ls.get(k))return;sending=true;
+  const c=code,d=today(),k='fisbingo_label_'+c;let got=null;try{got=JSON.parse(ls.get(k))}catch(e){}
+  if(got&&got.day===d){showCode(got.label);return}
+  if(sending||sent===c+d)return;sending=true;
   let osver='',model='';
   try{const d=navigator.userAgentData;if(d&&d.mobile){const h=await d.getHighEntropyValues(['model','platformVersion']);osver=h.platformVersion||'';model=(h.model||'').replace(/,/g,' ')}}catch(e){}
   const info=[Math.min(screen.width,screen.height)+'x'+Math.max(screen.width,screen.height),navigator.maxTouchPoints>1?1:0,osver,model].join(',');
-  try{const r=await fetch(COUNT_URL+'/issue',{method:'POST',body:c+','+(ls.get('fisbingo_code')===c?1:0)+','+info,keepalive:true});if(r.ok){sent=c;ls.set(k,'1')}}catch(e){}
+  try{const r=await fetch(COUNT_URL+'/issue',{method:'POST',body:c+','+(ls.get('fisbingo_code')===c?1:0)+','+info,keepalive:true});if(r.ok){const j=await r.json();sent=c+j.day;ls.set(k,JSON.stringify({label:j.label,day:j.day}));if(c===code)showCode(j.label)}}catch(e){}
   sending=false;
 }
 addEventListener('online',register);document.addEventListener('visibilitychange',()=>{if(!document.hidden)register()});
