@@ -176,6 +176,17 @@ document.getElementById('grid').addEventListener('click',e=>{
 });
 document.getElementById('clear').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){marks=Array(25).fill(false);marks[12]=true;ls.set('fisbingo_marks_'+code,JSON.stringify(marks));prevReach=prevBingo=0;render();b.textContent='塗りを全部消す';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='もう一度押すと消えます';setTimeout(()=>{delete b.dataset.arm;b.textContent='塗りを全部消す'},2500)}};
 
+/* ===== 発行枚数の記録（送るのはコードだけ。1枚につき1回・失敗したら後で送り直す） ===== */
+const COUNT_URL='https://fis-bingo-count.signpraise.workers.dev';
+let sending=false;
+async function register(){
+  const c=code,k='fisbingo_reg_'+c;if(sending||ls.get(k))return;sending=true;
+  try{const r=await fetch(COUNT_URL+'/issue',{method:'POST',body:c,keepalive:true});if(r.ok)ls.set(k,'1')}catch(e){}
+  sending=false;
+}
+addEventListener('online',register);document.addEventListener('visibilitychange',()=>{if(!document.hidden)register()});
+setInterval(register,20000);
+
 /* ===== デザインの切り替え（このスマホだけ。数字・塗り・コードは変わらない） ===== */
 const lookNow=()=>document.documentElement.dataset.look;
 function setLook(l){document.documentElement.dataset.look=l;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));document.querySelector('meta[name=theme-color]').content=l==='pop'?'#ffffff':'#0d1b33'}
@@ -186,6 +197,7 @@ setLook(lookNow());
 function confetti(){const cv=document.getElementById('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=lookNow()==='pop'?['#243b8f','#ffc400','#36b4ef','#ff9500']:['#c9a96e','#e6d3a8','#ffffff','#f3e2b8'];const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*4)]}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
 
 load();
+register();
 </script>
 </body>
 </html>
