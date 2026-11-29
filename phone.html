@@ -140,15 +140,26 @@ const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.
 /* ===== 保存（このスマホのブラウザだけ） ===== */
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const urlCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
-let code=urlCode.length===5?urlCode:(ls.get('fisbingo_code')||newCode());
+/* 更新してもカードが変わらないように、スマホの保存・クッキー・タブ・URL の順に控えを探す（?c= で開いた時だけ、それを最優先） */
+const unpack=x=>{const m=/^([ACDEFGHJKLMNPQRTUVWXY34679]{5})\.([0-9a-z]{1,5})$/.test(x||'')?x.split('.'):null;return m?{code:m[0],bits:parseInt(m[1],36)}:null};
+const backups=()=>{const r=[];try{r.push((document.cookie.match(/(?:^|; )fisbingo=([^;]*)/)||[])[1])}catch(e){}r.push((/^fisbingo:(.*)$/.exec(window.name)||[])[1]);r.push((/[#&]k=([^&]*)/.exec(location.hash)||[])[1]);return r.map(unpack).filter(Boolean)};
+const kept=backups(),savedCode=ls.get('fisbingo_code');
+let code=urlCode.length===5?urlCode:(savedCode||(kept[0]&&kept[0].code)||newCode());
 ls.set('fisbingo_code',code);
+function keep(){
+  const bits=marks.reduce((a,m,i)=>m?a+2**i:a,0),v=code+'.'+bits.toString(36);
+  ls.set('fisbingo_code',code);ls.set('fisbingo_marks_'+code,JSON.stringify(marks));
+  try{document.cookie='fisbingo='+v+';max-age=2592000;path='+location.pathname+';SameSite=Lax'}catch(e){}
+  try{window.name='fisbingo:'+v}catch(e){}
+  try{const p=new URLSearchParams(location.search);p.delete('c');const q=p.toString();history.replaceState(null,'',location.pathname+(q?'?'+q:'')+'#k='+v)}catch(e){}
+}
 let card,marks,prevReach=0,prevBingo=0;
 
 function load(){
   card=cardFromCode(code);
   try{marks=JSON.parse(ls.get('fisbingo_marks_'+code))||[]}catch(e){marks=[]}
-  if(marks.length!==25){marks=Array(25).fill(false)}
-  marks[12]=true;
+  if(marks.length!==25){const b=kept.find(x=>x.code===code);marks=Array.from({length:25},(_,i)=>b?Math.floor(b.bits/2**i)%2===1:false)}
+  marks[12]=true;keep();
   document.getElementById('code').textContent=code;
   const st=evalLines();prevReach=st.reach;prevBingo=st.bingo;
   render();
@@ -168,20 +179,20 @@ function show(top,big,sub,ms){const tp=document.getElementById('topText');tp.tex
 document.getElementById('banner').onclick=e=>e.currentTarget.classList.remove('show');
 document.getElementById('grid').addEventListener('click',e=>{
   const c=e.target.closest('.cell[data-i]');if(!c)return;
-  const i=+c.dataset.i;marks[i]=!marks[i];ls.set('fisbingo_marks_'+code,JSON.stringify(marks));
+  const i=+c.dataset.i;marks[i]=!marks[i];keep();
   const st=render();if(marks[i]){const el=document.querySelector('.cell[data-i="'+i+'"]');if(el)el.classList.add('just')}
   if(st.bingo>prevBingo){show('おめでとうございます','BINGO','画面を係の人に見せてください',6000);try{navigator.vibrate&&navigator.vibrate([120,60,120,60,300])}catch(e){}confetti()}
   else if(st.reach>prevReach){show(multi(st.reach),'REACH',st.reach===1?'あと1つ！':'',st.reach>1?2200:1600);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
   prevReach=st.reach;prevBingo=st.bingo;
 });
-document.getElementById('clear').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){marks=Array(25).fill(false);marks[12]=true;ls.set('fisbingo_marks_'+code,JSON.stringify(marks));prevReach=prevBingo=0;render();b.textContent='塗りを全部消す';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='もう一度押すと消えます';setTimeout(()=>{delete b.dataset.arm;b.textContent='塗りを全部消す'},2500)}};
+document.getElementById('clear').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){marks=Array(25).fill(false);marks[12]=true;keep();prevReach=prevBingo=0;render();b.textContent='塗りを全部消す';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='もう一度押すと消えます';setTimeout(()=>{delete b.dataset.arm;b.textContent='塗りを全部消す'},2500)}};
 
-/* ===== 発行枚数の記録（送るのはコードだけ。1枚につき1回・失敗したら後で送り直す） ===== */
+/* ===== 発行枚数の記録（送るのはコードと、保存が使えるかだけ。機種は受け口で種類だけ控える。1枚につき1回・失敗したら後で送り直す） ===== */
 const COUNT_URL='https://fis-bingo-count.signpraise.workers.dev';
-let sending=false;
+let sending=false,sent='';
 async function register(){
-  const c=code,k='fisbingo_reg_'+c;if(sending||ls.get(k))return;sending=true;
-  try{const r=await fetch(COUNT_URL+'/issue',{method:'POST',body:c,keepalive:true});if(r.ok)ls.set(k,'1')}catch(e){}
+  const c=code,k='fisbingo_reg2_'+c;if(sending||sent===c||ls.get(k))return;sending=true;
+  try{const r=await fetch(COUNT_URL+'/issue',{method:'POST',body:c+','+(ls.get('fisbingo_code')===c?1:0),keepalive:true});if(r.ok){sent=c;ls.set(k,'1')}}catch(e){}
   sending=false;
 }
 addEventListener('online',register);document.addEventListener('visibilitychange',()=>{if(!document.hidden)register()});
