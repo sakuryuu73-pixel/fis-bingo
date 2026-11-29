@@ -28,6 +28,7 @@ h1{font-family:Cinzel,serif;letter-spacing:.35em;font-size:24px;color:var(--gold
 .banner.show{display:flex;animation:fade .3s}
 .banner .big{font-family:Cinzel,serif;font-size:min(18vw,96px);color:var(--gold);letter-spacing:.12em;text-shadow:0 0 24px rgba(230,211,168,.7);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 .banner .top{font-family:Cinzel,'Shippori Mincho',serif;font-weight:700;font-size:min(7.4vw,44px);letter-spacing:.08em;color:#fff;margin-bottom:8px;white-space:nowrap;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.banner .top.gold{-webkit-text-stroke:5px #c9a96e;paint-order:stroke fill}
 .banner .top:empty{display:none}
 .banner .sub{margin-top:10px;font-size:16px;letter-spacing:.15em}
 @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -85,7 +86,7 @@ function render(){
   return st;
 }
 const multi=n=>n<2?'':['DOUBLE','TRIPLE','QUADRUPLE','QUINTUPLE'][n-2]||'×'+n;
-function show(top,big,sub,ms){document.getElementById('topText').textContent=top;const b=document.getElementById('banner');document.getElementById('bigText').textContent=big;document.getElementById('subText').textContent=sub;b.classList.add('show');clearTimeout(show.t);show.t=setTimeout(()=>b.classList.remove('show'),ms)}
+function show(top,big,sub,ms){const tp=document.getElementById('topText');tp.textContent=top;tp.classList.toggle('gold',big==='BINGO');const b=document.getElementById('banner');document.getElementById('bigText').textContent=big;document.getElementById('subText').textContent=sub;b.classList.add('show');clearTimeout(show.t);show.t=setTimeout(()=>b.classList.remove('show'),ms)}
 document.getElementById('banner').onclick=e=>e.currentTarget.classList.remove('show');
 document.getElementById('grid').addEventListener('click',e=>{
   const c=e.target.closest('.cell[data-i]');if(!c)return;
