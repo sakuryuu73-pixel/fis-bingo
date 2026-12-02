@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>FIS BINGO マイカード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Shippori+Mincho:wght@500;700&family=Baloo+2:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Shippori+Mincho:wght@500;700&family=Baloo+2:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Bungee&family=Bungee+Shade&family=Zen+Kaku+Gothic+New:wght@900&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0d1b33;--navy2:#16294a;--gold:#c9a96e;--gold2:#e6d3a8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -122,6 +122,41 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:6}
 [data-look=pop] #notice b{color:#243b8f;font-weight:900}
 [data-look=pop] #notice p{color:#1c2f6e;font-weight:700}
 [data-look=pop] #notice button{background:#ffc400;color:#1c2f6e;border-radius:999px;box-shadow:0 5px 0 #243b8f}
+/* ===== 2026-12-02 ポップ＝ラスベガス（大画面とそろえる）：夜空・ネオン・電球・Bungee の数字 ===== */
+[data-look=pop]{--bs:16px;--nP:#ff2bd6;--nC:#22e4ff;--nG:#ffd23f;--nR:#ff3355}
+[data-look=pop] body{font-family:"Zen Kaku Gothic New",sans-serif!important;color:#fff!important;background:
+ radial-gradient(circle,rgba(255,255,255,.85) 0 1px,transparent 1.8px) 0 0/67px 61px,
+ radial-gradient(circle,rgba(255,210,63,.7) 0 1.2px,transparent 2px) 20px 30px/97px 89px,
+ radial-gradient(ellipse at 50% 30%,rgba(255,43,214,.3),transparent 55%),
+ linear-gradient(180deg,#07031a 0%,#1a0848 45%,#2b0b55 80%,#3d0a3f 100%) fixed!important;padding-top:max(26px,env(safe-area-inset-top))!important}
+[data-look=pop] body::before{content:"";position:fixed;inset:4px;pointer-events:none;z-index:0;background:radial-gradient(circle at calc(var(--bs)/2) 50%,#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 0 0/calc(var(--bs)*3) var(--bs) repeat-x,radial-gradient(circle at calc(var(--bs)/2) 50%,#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 0 100%/calc(var(--bs)*3) var(--bs) repeat-x,radial-gradient(circle at 50% calc(var(--bs)/2),#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 0 0/var(--bs) calc(var(--bs)*3) repeat-y,radial-gradient(circle at 50% calc(var(--bs)/2),#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 100% 0/var(--bs) calc(var(--bs)*3) repeat-y;animation:pchase .54s steps(3) infinite}
+@keyframes pchase{from{background-position:0 0,0 100%,0 0,100% 0}to{background-position:calc(var(--bs)*3) 0,calc(var(--bs)*-3) 100%,0 calc(var(--bs)*-3),100% calc(var(--bs)*3)}}
+[data-look=pop] .popdeco{display:none!important}
+[data-look=pop] h1{font-family:Bungee,sans-serif!important;font-weight:400!important;font-size:34px!important;letter-spacing:.06em!important;margin-top:8px!important}
+[data-look=pop] h1 span{rotate:0deg!important;text-shadow:0 0 .12em #fff,0 0 .35em currentColor,0 0 .8em currentColor}
+[data-look=pop] h1 span:nth-child(5n+1){color:var(--nP)!important}[data-look=pop] h1 span:nth-child(5n+2){color:var(--nC)!important}[data-look=pop] h1 span:nth-child(5n+3){color:var(--nG)!important}[data-look=pop] h1 span:nth-child(5n+4){color:var(--nR)!important}[data-look=pop] h1 span:nth-child(5n){color:#b18cff!important}
+[data-look=pop] .code{font-family:Bungee,sans-serif!important;color:rgba(255,255,255,.8)}
+[data-look=pop] .code b{color:var(--nG)!important;text-shadow:0 0 .4em #ff9d00}
+[data-look=pop] .frame{padding:20px!important;border-radius:22px!important;background:linear-gradient(160deg,#3a0f6e,#1a0848)!important;box-shadow:0 0 0 3px var(--nG),0 0 0 6px #b8860b,0 0 26px rgba(255,43,214,.7)!important}
+[data-look=pop] .frame::before{inset:0!important;border-radius:22px!important;--bs:14px;background:radial-gradient(circle at calc(var(--bs)/2) 50%,#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 0 0/calc(var(--bs)*3) var(--bs) repeat-x,radial-gradient(circle at calc(var(--bs)/2) 50%,#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 0 100%/calc(var(--bs)*3) var(--bs) repeat-x,radial-gradient(circle at 50% calc(var(--bs)/2),#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 0 0/var(--bs) calc(var(--bs)*3) repeat-y,radial-gradient(circle at 50% calc(var(--bs)/2),#fff6c0 0 calc(var(--bs)*.11),#ffd23f calc(var(--bs)*.2),rgba(255,170,0,.55) calc(var(--bs)*.29),transparent calc(var(--bs)*.4)) 100% 0/var(--bs) calc(var(--bs)*3) repeat-y!important;animation:pchase .54s steps(3) infinite}
+[data-look=pop] .cell:nth-child(5n+1){--c:#ff2bd6!important}[data-look=pop] .cell:nth-child(5n+2){--c:#13b8d8!important}[data-look=pop] .cell:nth-child(5n+3){--c:#f0a400!important}[data-look=pop] .cell:nth-child(5n+4){--c:#ff3355!important}[data-look=pop] .cell:nth-child(5n){--c:#8a5cff!important}
+[data-look=pop] .cell{font-family:Bungee,sans-serif!important;font-weight:400!important;font-size:clamp(20px,6.6vw,30px)!important;background:rgba(255,255,255,.06)!important;color:#fff!important;border:2px solid var(--c)!important;border-radius:22%!important;box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent),inset 0 0 8px color-mix(in srgb,var(--c) 35%,transparent)}
+[data-look=pop] .cell.on,[data-look=pop] .cell.free{background:var(--c)!important;color:#fff!important;text-shadow:0 0 3px rgba(0,0,0,.6);box-shadow:0 0 14px var(--c),0 0 0 2px rgba(255,255,255,.8) inset!important}
+[data-look=pop] .cell.free{font-family:"Zen Kaku Gothic New",sans-serif!important;font-size:clamp(11px,3.4vw,15px)!important}
+[data-look=pop] .cell.line{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--nG),0 0 18px var(--nG)!important}
+[data-look=pop] .status{color:var(--nG)!important;text-shadow:0 0 .4em #ff9d00;font-weight:400!important}
+[data-look=pop] .hint{color:rgba(255,255,255,.78)!important;font-family:"Zen Maru Gothic",sans-serif;font-weight:700}
+[data-look=pop] .tools button{border-color:var(--nC)!important;color:#fff!important;box-shadow:0 0 8px rgba(34,228,255,.5)}
+[data-look=pop] .look{background:transparent!important;border-color:var(--nC)!important}
+[data-look=pop] .look button[aria-pressed=true]{background:var(--nP)!important;color:#fff!important}
+[data-look=pop] .banner{background:rgba(13,6,40,.9)!important}
+[data-look=pop] .banner .big{font-family:"Bungee Shade",Bungee,sans-serif!important;font-weight:400!important;color:var(--nG)!important;-webkit-text-stroke:0!important;text-shadow:0 0 18px var(--nG),0 0 40px var(--nP),0 0 80px var(--nP)!important}
+[data-look=pop] .banner .top,[data-look=pop] .banner .top.gold{font-family:"Zen Kaku Gothic New",sans-serif!important;font-weight:900!important;color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 0 .2em var(--nP),0 0 .6em var(--nP)}
+[data-look=pop] .banner .sub{color:#fff}
+[data-look=pop] #notice{background:rgba(13,6,40,.95)!important}
+[data-look=pop] #notice b{color:var(--nG)!important;font-weight:400!important;text-shadow:0 0 .3em #ff9d00}
+[data-look=pop] #notice p{color:#fff!important}
+[data-look=pop] #notice button{background:radial-gradient(circle at 50% 30%,#ff6b85,#e0103a 60%,#9c0025)!important;color:#fff!important;border:3px solid var(--nG)!important;box-shadow:0 5px 0 #6b0019,0 0 18px rgba(255,51,85,.8)!important;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:400}
 </style>
 <script>/* 初めて開いた時は QR の ?d=（大画面のデザイン）、あとは自分で選んだ方 */
 (()=>{const ok=x=>x==='pop'||x==='chic';let l=null;try{l=localStorage.getItem('fisbingo_look')}catch(e){}
@@ -244,12 +279,12 @@ setInterval(register,20000);
 
 /* ===== デザインの切り替え（このスマホだけ。数字・塗り・コードは変わらない） ===== */
 const lookNow=()=>document.documentElement.dataset.look;
-function setLook(l){document.documentElement.dataset.look=l;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));document.querySelector('meta[name=theme-color]').content=l==='pop'?'#ffffff':'#0d1b33'}
+function setLook(l){document.documentElement.dataset.look=l;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));document.querySelector('meta[name=theme-color]').content=l==='pop'?'#07031a':'#0d1b33'}
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ls.set('fisbingo_look',b.dataset.l);setLook(b.dataset.l)});
 setLook(lookNow());
 
 /* ===== 紙吹雪 ===== */
-function confetti(){const cv=document.getElementById('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=lookNow()==='pop'?['#243b8f','#ffc400','#36b4ef','#ff9500']:['#c9a96e','#e6d3a8','#ffffff','#f3e2b8'];const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*4)]}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
+function confetti(){const cv=document.getElementById('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=lookNow()==='pop'?['#ffd23f','#ff2bd6','#22e4ff','#ff3355','#fff']:['#c9a96e','#e6d3a8','#ffffff','#f3e2b8'];const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*4)]}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
 
 load();
 register();
